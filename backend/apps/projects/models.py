@@ -103,7 +103,7 @@ class Project(models.Model):
         return (self.failed_requests / total) * 100
 
     @property
-    def avg_respomse_time(self):
+    def avg_response_time(self):
         """
         Get the average response time in miliseconds.
         """
