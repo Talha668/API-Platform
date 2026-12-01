@@ -9,6 +9,15 @@ from .serializers import RequestLogSerializer, AggregatedMetricSerializer
 from .services import AnalyticsService
 
 
+def parse_days(request, default=7, maximum=90):
+    """Parse the ?days= query parameter safely, clamped to [1, maximum]."""
+    try:
+        days = int(request.query_params.get('days', default))
+    except (TypeError, ValueError):
+        return default
+    return max(1, min(days, maximum))
+
+
 
 
 class RequestLogListView(generics.ListAPIView):
@@ -111,12 +120,8 @@ class ProjectAnalyticsView(APIView):
         """
         Get analytics for a project.
         """
-        days = int(request.query_params.get('days', 7))
-        
-        # Validate days parameter
-        if days > 90:
-            days = 90
-        
+        days = parse_days(request)
+
         analytics = AnalyticsService.get_project_analytics(project_id, days=days)
         return Response(analytics)
 
@@ -160,9 +165,7 @@ class APIAnalyticsView(APIView):
                 status=404
             )
         
-        days = int(request.query_params.get('days', 7))
-        if days > 90:
-            days = 90
-        
+        days = parse_days(request)
+
         analytics = AnalyticsService.get_api_analytics(project_id, api_def.id, days=days)
         return Response(analytics)

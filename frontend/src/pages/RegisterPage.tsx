@@ -39,7 +39,7 @@ export const RegisterPage: React.FC = () => {
   const onSubmit = async (data: RegisterFormData) => {
     try {
       await registerUser(data);
-    } catch (error: any) {
+    } catch (error: Record<string, unknown>) {
       setError('root', {
         message: error.response?.data?.detail || 'Registration failed. Please try again.',
       });

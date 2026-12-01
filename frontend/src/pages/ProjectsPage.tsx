@@ -8,11 +8,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { useProjects } from '../hooks/useProjects';
-import { useAuthContext } from '../context/AuthContext';
-import { formatNumber, formatRelativeTime } from '../lib/utils';
+import { formatNumber } from '../lib/utils';
 
 
 const projectSchema = z.object({
@@ -25,7 +24,6 @@ const projectSchema = z.object({
 type ProjectFormData = z.infer<typeof projectSchema>;
 
 export const ProjectsPage: React.FC = () => {
-  const { user } = useAuthContext();
   const { projects, isLoading, createProject, deleteProject } = useProjects();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');

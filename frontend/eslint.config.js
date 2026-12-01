@@ -18,5 +18,11 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // Context providers export a hook alongside the component, and shadcn/ui
+      // files export their variants — both intentional, so relax this rule.
+      'react-refresh/only-export-components': 'off',
+    },
   },
 ])
+

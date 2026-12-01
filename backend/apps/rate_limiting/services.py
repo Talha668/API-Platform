@@ -1,5 +1,8 @@
 import time
+import logging
 import redis
+
+logger = logging.getLogger(__name__)
 from django.conf import settings
 from django.core.cache import cache
 from typing import Tuple, Optional
@@ -49,25 +52,30 @@ class RateLimiter:
         key = self.get_rate_limit_key(identifier, resource)
         current_time = int(time.time())
         window_start = current_time - window
-        
-        # Use Redis pipeline for atomic operations
-        pipe = self.redis_client.pipeline()
-        
-        # Remove old entries
-        pipe.zremrangebyscore(key, 0, window_start)
-        
-        # Add current request
-        pipe.zadd(key, {str(current_time): current_time})
-        
-        # Set expiry on the key
-        pipe.expire(key, window)
-        
-        # Count requests in the current window
-        pipe.zcard(key)
-        
-        # Execute pipeline
-        results = pipe.execute()
-        
+
+        try:
+            # Use Redis pipeline for atomic operations
+            pipe = self.redis_client.pipeline()
+
+            # Remove old entries
+            pipe.zremrangebyscore(key, 0, window_start)
+
+            # Add current request
+            pipe.zadd(key, {str(current_time): current_time})
+
+            # Set expiry on the key
+            pipe.expire(key, window)
+
+            # Count requests in the current window
+            pipe.zcard(key)
+
+            # Execute pipeline
+            results = pipe.execute()
+        except Exception:
+            # Redis is down or unreachable: fail OPEN so user traffic is not blocked
+            logger.warning('Rate limiter Redis unavailable; failing open', exc_info=True)
+            return False, {'limit': limit, 'remaining': limit, 'reset': current_time + window}
+
         # Get the count (last result from pipeline)
         request_count = results[-1]
         
@@ -96,9 +104,13 @@ class RateLimiter:
         
         key = self.get_rate_limit_key(identifier, resource)
         current_time = int(time.time())
-        
-        # Get all timestamps in the current window
-        timestamps = self.redis_client.zrangebyscore(key, current_time - 3600, current_time)
+
+        try:
+            # Get all timestamps in the current window
+            timestamps = self.redis_client.zrangebyscore(key, current_time - 3600, current_time)
+        except Exception:
+            logger.warning('Rate limiter Redis unavailable; returning empty usage', exc_info=True)
+            return {'count': 0, 'remaining': 0, 'reset': 0}
         
         return {
             'count': len(timestamps),
@@ -114,7 +126,10 @@ class RateLimiter:
             return
         
         key = self.get_rate_limit_key(identifier, resource)
-        self.redis_client.delete(key)
+        try:
+            self.redis_client.delete(key)
+        except Exception:
+            logger.warning('Rate limiter Redis unavailable; could not reset usage', exc_info=True)
     
     def get_project_limit(self, project, api_definition=None) -> Tuple[int, int]:
         """

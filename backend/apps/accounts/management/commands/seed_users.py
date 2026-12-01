@@ -75,6 +75,19 @@ class Command(BaseCommand):
                 'is_superuser': False,
             },
             {
+                'email': 'admin@apihub.dev',
+                'password': 'AdminPass123!',
+                'first_name': 'Admin',
+                'last_name': 'User',
+                'company': 'API Hub',
+                'bio': 'Platform administrator',
+                'subscription_tier': 'enterprise',
+                'subscription_ends_at': None,
+                'role': 'admin',
+                'is_staff': True,
+                'is_superuser': True,
+            },
+            {
                 'email': 'diana.prince@example.com',
                 'password': 'SecurePass123!',
                 'first_name': 'Diana',
@@ -95,11 +108,15 @@ class Command(BaseCommand):
             
             # Check if user already exists
             if not User.objects.filter(email=email).exists():
+                role = user_data.pop('role', None)
                 user = User.objects.create_user(
                     email=email,
                     password=password,
                     **user_data
                 )
+                if role:
+                    user.role = role
+                    user.save(update_fields=['role'])
                 created_count += 1
                 self.stdout.write(f'  Created user: {email}')
             else:

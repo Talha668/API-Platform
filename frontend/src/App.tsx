@@ -13,9 +13,27 @@ import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { APIKeysPage } from './pages/APIKeysPage';
 import { LogsPage } from './pages/LogsPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { WebhooksPage } from './pages/WebhooksPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { AdminProjectsPage } from './pages/admin/AdminProjectsPage';
+import { AdminLogsPage } from './pages/admin/AdminLogsPage';
+import { AdminAPIsPage } from './pages/admin/AdminAPIsPage';
 import { PrivateRoute } from './routes/PrivateRoute';
+import { AdminRoute } from './routes/AdminRoute';
 
+const page = (element: React.ReactNode) => (
+  <PrivateRoute>
+    <Layout>{element}</Layout>
+  </PrivateRoute>
+);
+
+const adminPage = (element: React.ReactNode) => (
+  <AdminRoute>
+    <Layout>{element}</Layout>
+  </AdminRoute>
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,76 +54,24 @@ function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/" element={<Navigate to="/dashboard" />} />
-              <Route
-                path="/dashboard"
-                element={
-                  <PrivateRoute>
-                    <Layout>
-                      <DashboardPage />
-                    </Layout>
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/projects"
-                element={
-                  <PrivateRoute>
-                    <Layout>
-                      <ProjectsPage />
-                    </Layout>
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/projects/:id"
-                element={
-                  <PrivateRoute>
-                    <Layout>
-                      <ProjectDetailPage />
-                    </Layout>
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/projects/:id/keys"
-                element={
-                  <PrivateRoute>
-                    <Layout>
-                      <APIKeysPage />
-                    </Layout>
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/projects/:id/logs"
-                element={
-                  <PrivateRoute>
-                    <Layout>
-                      <LogsPage />
-                    </Layout>
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/projects/:id/analytics"
-                element={
-                  <PrivateRoute>
-                    <Layout>
-                      <AnalyticsPage />
-                    </Layout>
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <PrivateRoute>
-                    <Layout>
-                      <SettingsPage />
-                    </Layout>
-                  </PrivateRoute>
-                }
-              />
+              <Route path="/dashboard" element={page(<DashboardPage />)} />
+              <Route path="/projects" element={page(<ProjectsPage />)} />
+              <Route path="/projects/:id" element={page(<ProjectDetailPage />)} />
+              <Route path="/projects/:id/keys" element={page(<APIKeysPage />)} />
+              <Route path="/projects/:id/logs" element={page(<LogsPage />)} />
+              <Route path="/projects/:id/analytics" element={page(<AnalyticsPage />)} />
+              <Route path="/projects/:id/webhooks" element={page(<WebhooksPage />)} />
+              <Route path="/settings" element={page(<SettingsPage />)} />
+
+              {/* Admin-only routes */}
+              <Route path="/admin" element={adminPage(<AdminDashboardPage />)} />
+              <Route path="/admin/users" element={adminPage(<AdminUsersPage />)} />
+              <Route path="/admin/projects" element={adminPage(<AdminProjectsPage />)} />
+              <Route path="/admin/logs" element={adminPage(<AdminLogsPage />)} />
+              <Route path="/admin/apis" element={adminPage(<AdminAPIsPage />)} />
+
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/dashboard" />} />
             </Routes>
           </AuthProvider>
         </ThemeProvider>

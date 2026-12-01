@@ -51,6 +51,22 @@ class ProjectListCreateView(generics.ListCreateAPIView):
         """
         return super().get(request, *args, **kwargs)
     
+    def perform_create(self, serializer):
+        """Create the project and fire the project.created webhook event."""
+        from apps.webhooks.services import trigger_webhooks
+        from apps.common.choices import WebhookEvent
+
+        project = serializer.save()
+        trigger_webhooks(
+            project,
+            WebhookEvent.PROJECT_CREATED,
+            {
+                'project_id': project.id,
+                'project_name': project.name,
+                'tier': project.tier,
+            },
+        )
+
     @extend_schema(
         request=ProjectCreateSerializer,
         responses={
@@ -142,6 +158,15 @@ class ProjectDetailView(generics.RetrieveUpdateDestroyAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+def parse_days(request, default=7, maximum=90):
+    """Parse the ?days= query parameter safely, clamped to [1, maximum]."""
+    try:
+        days = int(request.query_params.get('days', default))
+    except (TypeError, ValueError):
+        return default
+    return max(1, min(days, maximum))
+
+
 class ProjectUsageView(APIView):
     """
     Get usage statistics for a project.
@@ -160,10 +185,8 @@ class ProjectUsageView(APIView):
                 status=status.HTTP_404_NOT_FOUND
             )
         
-        days = int(request.query_params.get('days', 7))
-        if days > 90:
-            days = 90
-        
+        days = parse_days(request)
+
         usage_stats = project.get_usage_stats(days=days)
         serializer = ProjectUsageSerializer(usage_stats)
         return Response(serializer.data)

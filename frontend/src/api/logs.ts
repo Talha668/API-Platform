@@ -12,7 +12,7 @@ export const logsAPI = {
         }
       });
     }
-    const url = `/api/logging/projects/${projectId}/logs/?${params.toString()}`;
+    const url = `/api/api-logs/projects/${projectId}/logs/?${params.toString()}`;
     const response = await apiClient.get<RequestLog[]>(url);
     return response.data;
   },

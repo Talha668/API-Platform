@@ -81,13 +81,13 @@ class Project(models.Model):
     @property
     def failed_requests(self):
         """
-        Get the total number of failed requsts (status < 400) for this project.
+        Get the total number of failed requests (status >= 400) for this project.
         """
         try:
             from apps.api_logs.models import RequestLog
             return RequestLog.objects.filter(
                 project=self,
-                status_code__lt=400,
+                status_code__gte=400,
             ).count()
         except (ImportError, AttributeError):
             return 0

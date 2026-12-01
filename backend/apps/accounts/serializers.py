@@ -17,10 +17,10 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = (
             'id', 'email', 'first_name', 'last_name', 'full_name',
-            'company', 'bio', 'is_active', 'last_active_at',
+            'company', 'bio', 'role', 'is_active', 'last_active_at',
             'date_joined'
         )
-        read_only_fields = ('id', 'is_active', 'last_active_at', 'date_joined')
+        read_only_fields = ('id', 'role', 'is_active', 'last_active_at', 'date_joined')
     
     def get_full_name(self, obj):
         return obj.get_full_name()

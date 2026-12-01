@@ -23,21 +23,5 @@ urlpatterns = [
          name='project-api-disable'),
 ]
 
-# External APIs 
-external_urlpatterns = [
-    # Weather APIs
-    path('external/v1/weather', views.WeatherCurrentView.as_view(), name='weather-current'),
-    path('external/v1/weather/forecast', views.WeatherForecastView.as_view(), name='weather-forecast'),
-
-    # Task APIs
-    path('external/v1/tasks', views.TaskListView.as_view(), name='tasks-list'),
-    re_path(r'^external/v1/tasks/(?P<id>\d+)$', views.TaskDetailView.as_view(), name='task-detail'),
-
-    # Currency APIs
-    path('external/v1/currencies', views.CurrencyListView.as_view(), name='currencies-list'),
-    path('external/v1/exchange-rates', views.ExchangeRateView.as_view(), name='exchange-rates'),
-]
-
-
-# Combine urlspatterns
-urlpatterns += external_urlpatterns
+# External API endpoints live in external_urls.py and are mounted at the
+# project root by config/urls.py (they are NOT under /api/gateway/).

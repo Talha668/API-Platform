@@ -17,7 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Button } from '../components/ui/button';
 import { useAuthContext } from '../context/AuthContext';
 import { projectsAPI } from '../api/projects';
-import { formatNumber, formatRelativeTime } from '../lib/utils';
+import { formatNumber } from '../lib/utils';
 
 
 export const DashboardPage: React.FC = () => {

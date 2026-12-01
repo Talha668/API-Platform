@@ -3,12 +3,12 @@ import { useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, Copy, Check, Trash2, RefreshCw, AlertCircle, Key, Loader2 } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Plus, Copy, Check, Trash2, RefreshCw, Key, Loader2 } from 'lucide-react';
+import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { useAPIKeys } from '../hooks/useAPIKeys';
 import { formatRelativeTime } from '../lib/utils';
@@ -32,7 +32,6 @@ export const APIKeysPage: React.FC<APIKeysPageProps> = ({ projectId: propProject
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [showSecret, setShowSecret] = useState<string | null>(null);
-  const [selectedKey, setSelectedKey] = useState<number | null>(null);
 
   const {
     register,

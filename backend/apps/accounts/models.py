@@ -2,7 +2,7 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from apps.common.choices import SubscriptionTier
+from apps.common.choices import SubscriptionTier, UserRole
 from .managers import UserManager
 
 
@@ -26,6 +26,15 @@ class User(AbstractUser):
 
     # Track user activity
     last_active_at = models.DateTimeField(default=timezone.now)
+
+    # Platform role (admin can view/manage everything from the admin dashboard)
+    role = models.CharField(
+        _('role'),
+        max_length=10,
+        choices=UserRole.choices,
+        default=UserRole.USER,
+        db_index=True,
+    )
 
     # Subscription fields
     subscription_tier = models.CharField(_('subscription tier'), max_length=20, choices=SubscriptionTier.choices, default=SubscriptionTier.FREE, db_index=True)
@@ -65,6 +74,11 @@ class User(AbstractUser):
         Implement email verification later.
         """
         return True    # For now all users will be appeared verified
+
+    @property
+    def is_admin_role(self):
+        """True if the user can access the admin dashboard and admin APIs."""
+        return self.role == UserRole.ADMIN or self.is_superuser
 
     def update_last_active(self):
         """Update the last active timestamp"""

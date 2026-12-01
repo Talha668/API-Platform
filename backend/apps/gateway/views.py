@@ -13,7 +13,6 @@ from .serializers import (
 )
 from apps.common.permissions import HasProjectAccess
 from .authentication import ExternalAPIAuthentication
-from apps.common.permissions import HasProjectAccess
 
 
 
@@ -104,9 +103,15 @@ class ProjectAPIEnableView(APIView):
                 status=404
             )
         
-        # Get the project
-        project = Project.objects.get(id=project_id, owner=request.user)
-        
+        # Get the project (HasProjectAccess has already verified ownership,
+        # but guard anyway so a stale lookup can never raise a 500)
+        project = Project.objects.filter(id=project_id, owner=request.user).first()
+        if not project:
+            return Response(
+                {'detail': 'Project not found.'},
+                status=404
+            )
+
         # Create or update the assignment
         assignment, created = ProjectAPIAssignment.objects.get_or_create(
             project=project,
@@ -153,9 +158,14 @@ class ProjectAPIDisableView(APIView):
                 status=404
             )
         
-        # Get the project
-        project = Project.objects.get(id=project_id, owner=request.user)
-        
+        # Get the project (guarded like the enable view above)
+        project = Project.objects.filter(id=project_id, owner=request.user).first()
+        if not project:
+            return Response(
+                {'detail': 'Project not found.'},
+                status=404
+            )
+
         # Get the assignment
         try:
             assignment = ProjectAPIAssignment.objects.get(

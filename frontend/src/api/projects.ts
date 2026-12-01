@@ -31,7 +31,7 @@ export const projectsAPI = {
     return response.data;
   },
 
-  getRateLimit: async (id: number): Promise<any> => {
+  getRateLimit: async (id: number): Promise<Record<string, unknown>> => {
     const response = await apiClient.get(`/api/projects/${id}/rate-limit/`);
     return response.data;
   },

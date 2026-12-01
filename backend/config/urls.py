@@ -15,8 +15,10 @@ urlpatterns = [
     path('api/api-logs/', include('apps.api_logs.urls')),
     path('api/rate-limiting/', include('apps.rate_limiting.urls')),
     path('api/gateway/', include('apps.gateway.urls')),     # Internal management
-    path('', include('apps.gateway.urls')),     # External API endpoints
-    
+    path('api/webhooks/', include('apps.webhooks.urls')),   # Webhook management
+    path('api/admin/', include('apps.admin_api.urls')),     # Admin-only endpoints
+    path('', include('apps.gateway.external_urls')),        # External API endpoints
+
     # OpenAPI documentation
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),

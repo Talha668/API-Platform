@@ -34,7 +34,7 @@ export const LoginPage: React.FC = () => {
     try {
       await login(data);
       navigate('/dashboard');
-    } catch (error: any) {
+    } catch (error: Record<string, unknown>) {
       setError('root', {
         message: error.response?.data?.detail || 'Login failed. Please try again.',
       });

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  LineChart,
   Line,
   BarChart,
   Bar,
@@ -13,26 +12,20 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
   AreaChart,
   Area,
   ComposedChart,
-  Scatter
 } from 'recharts';
 import {
-  TrendingUp,
-  TrendingDown,
   Activity,
   Clock,
   AlertTriangle,
   CheckCircle,
   XCircle,
   Loader2,
-  Calendar,
   Download,
   RefreshCw,
-  Filter
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -51,7 +44,6 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ projectId: propPro
   const { id } = useParams<{ id: string }>();
   const projectId = propProjectId || Number(id);
   const [days, setDays] = useState(7);
-  const [selectedAPI, setSelectedAPI] = useState<string>('all');
 
   const { data: analytics, isLoading, error, refetch } = useQuery({
     queryKey: ['analytics', projectId, days],

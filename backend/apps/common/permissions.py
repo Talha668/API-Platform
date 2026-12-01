@@ -39,3 +39,16 @@ class HasProjectAccess(permissions.BasePermission):
                 return False
         
         return True
+
+class IsAdminRole(permissions.BasePermission):
+    """
+    Permission that only allows platform admins (role == 'admin'
+    or Django superuser) to access a view.
+    """
+    message = 'Admin privileges are required to access this resource.'
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        return user.is_admin_role

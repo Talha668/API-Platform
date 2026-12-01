@@ -169,9 +169,10 @@ class RefreshTokenView(APIView):
             
             return response
             
-        except Exception as e:
+        except Exception:
+            # Never leak internal token errors to the client
             return Response(
-                {'detail': str(e)},
+                {'detail': _('Invalid or expired refresh token.')},
                 status=status.HTTP_401_UNAUTHORIZED
             )
 

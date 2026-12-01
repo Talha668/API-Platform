@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { 
   ArrowLeft, 
@@ -7,10 +7,9 @@ import {
   Activity, 
   BarChart3, 
   FileText, 
+  Webhook as WebhookIcon,
   Settings,
   Link2,
-  Copy,
-  Check,
   Loader2,
   AlertCircle
 } from 'lucide-react';
@@ -18,7 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Button } from '../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { projectsAPI } from '../api/projects';
-import { formatNumber, formatRelativeTime } from '../lib/utils';
+import { formatNumber } from '../lib/utils';
 
 
 export const ProjectDetailPage: React.FC = () => {
@@ -60,6 +59,7 @@ export const ProjectDetailPage: React.FC = () => {
     { name: 'API Keys', path: 'keys', icon: Key },
     { name: 'Logs', path: 'logs', icon: FileText },
     { name: 'Analytics', path: 'analytics', icon: BarChart3 },
+    { name: 'Webhooks', path: 'webhooks', icon: WebhookIcon },
   ];
 
   return (

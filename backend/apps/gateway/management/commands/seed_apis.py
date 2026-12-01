@@ -9,26 +9,30 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.stdout.write('Seeding APIs...')
         
-        # Create categories
-        categories = {
-            'weather': APICategory.objects.create(
+        # Create categories (idempotent: safe to run repeatedly)
+        category_specs = {
+            'weather': dict(
                 name='Weather',
                 slug='weather',
                 description='Weather data and forecasts',
                 icon='🌤️'
             ),
-            'tasks': APICategory.objects.create(
+            'tasks': dict(
                 name='Tasks Management',
                 slug='tasks',
                 description='Manage tasks and to-dos',
                 icon='📋'
             ),
-            'currency': APICategory.objects.create(
+            'currency': dict(
                 name='Currency & Exchange',
                 slug='currency',
                 description='Currency conversion and exchange rates',
                 icon='💰'
             ),
+        }
+        categories = {
+            key: APICategory.objects.get_or_create(slug=spec['slug'], defaults=spec)[0]
+            for key, spec in category_specs.items()
         }
         
         # Define API definitions

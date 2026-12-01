@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { 
@@ -9,14 +9,10 @@ import {
   Eye,
   RefreshCw,
   AlertCircle,
-  CheckCircle,
-  XCircle,
-  Clock,
   Loader2,
   Download,
-  Calendar
 } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -54,7 +50,7 @@ export const LogsPage: React.FC<LogsPageProps> = ({ projectId: propProjectId }) 
     refetchInterval: 30000, // Auto-refresh every 30 seconds
   });
 
-  const handleFilterChange = (key: string, value: any) => {
+  const handleFilterChange = (key: string, value: Record<string, unknown>) => {
     setFilters(prev => ({ ...prev, [key]: value }));
   };
 

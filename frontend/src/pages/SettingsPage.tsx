@@ -2,7 +2,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { User, Mail, Building, Key, Bell, Shield, Moon, Sun, LogOut } from 'lucide-react';
+import { Mail, Building, Key, Moon, Sun, LogOut } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -47,7 +47,7 @@ export const SettingsPage: React.FC = () => {
       await authAPI.updateProfile(data);
       // Refresh user data
       window.location.reload();
-    } catch (error: any) {
+    } catch (error: Record<string, unknown>) {
       setError('root', {
         message: error.response?.data?.detail || 'Failed to update profile',
       });

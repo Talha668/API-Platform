@@ -1,12 +1,21 @@
+from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import NotFound
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, OpenApiResponse
 
 from apps.projects.models import Project
+from apps.webhooks.services import trigger_webhooks
+from apps.common.choices import WebhookEvent
 from .models import APIKey
 from .serializers import (
     APIKeySerializer, APIKeyCreateSerializer, APIKeyUpdateSerializer
 )
+
+
+def get_owned_project(user, project_id):
+    """Return the project owned by `user`, or None (403-style handling)."""
+    return Project.objects.filter(id=project_id, owner=user, is_active=True).first()
 
 
 class APIKeyListCreateView(generics.ListCreateAPIView):
@@ -18,10 +27,12 @@ class APIKeyListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         """Return API keys belonging to the current user's project."""
         project_id = self.kwargs['project_id']
-        
-        # Verify the user owns the project
-        project = Project.objects.get(id=project_id, owner=self.request.user)
-        
+
+        # Verify the user owns the project (403 if not)
+        project = get_owned_project(self.request.user, project_id)
+        if project is None:
+            raise NotFound('Project not found or access denied.')
+
         return APIKey.objects.filter(
             project=project
         ).order_by('-created_at')
@@ -36,7 +47,9 @@ class APIKeyListCreateView(generics.ListCreateAPIView):
         """Add the project to the serializer context."""
         context = super().get_serializer_context()
         project_id = self.kwargs['project_id']
-        project = Project.objects.get(id=project_id, owner=self.request.user)
+        project = get_owned_project(self.request.user, project_id)
+        if project is None:
+            raise NotFound('Project not found or access denied.')
         context['project'] = project
         return context
     
@@ -53,6 +66,20 @@ class APIKeyListCreateView(generics.ListCreateAPIView):
         """
         return super().get(request, *args, **kwargs)
     
+    def perform_create(self, serializer):
+        """Create the key and fire the api_key.created webhook event."""
+        key = serializer.save()
+        trigger_webhooks(
+            key.project,
+            WebhookEvent.API_KEY_CREATED,
+            {
+                'key_id': key.id,
+                'key_name': key.name,
+                'key_prefix': key.key_prefix,
+                'scope': key.scope,
+            },
+        )
+
     @extend_schema(
         request=APIKeyCreateSerializer,
         responses={
@@ -79,10 +106,12 @@ class APIKeyDetailView(generics.RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         """Return API keys belonging to the current user's project."""
         project_id = self.kwargs['project_id']
-        
-        # Verify the user owns the project
-        Project.objects.get(id=project_id, owner=self.request.user)
-        
+
+        # Verify the user owns the project (403 if not)
+        project = get_owned_project(self.request.user, project_id)
+        if project is None:
+            raise NotFound('Project not found or access denied.')
+
         return APIKey.objects.filter(
             project_id=project_id
         )
@@ -153,6 +182,15 @@ class APIKeyDetailView(generics.RetrieveUpdateDestroyAPIView):
         """
         instance = self.get_object()
         instance.revoke()
+        trigger_webhooks(
+            instance.project,
+            WebhookEvent.API_KEY_REVOKED,
+            {
+                'key_id': instance.id,
+                'key_name': instance.name,
+                'key_prefix': instance.key_prefix,
+            },
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -166,10 +204,12 @@ class APIKeyRegenerateView(generics.GenericAPIView):
     def get_queryset(self):
         """Return API keys belonging to the current user's project."""
         project_id = self.kwargs['project_id']
-        
-        # Verify the user owns the project
-        Project.objects.get(id=project_id, owner=self.request.user)
-        
+
+        # Verify the user owns the project (403 if not)
+        project = get_owned_project(self.request.user, project_id)
+        if project is None:
+            raise NotFound('Project not found or access denied.')
+
         return APIKey.objects.filter(
             project_id=project_id,
             is_active=True

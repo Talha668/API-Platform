@@ -1,14 +1,14 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useAuth } from '../hooks/useAuth';
-import { User } from '../types/auth';
+import { User, LoginCredentials, RegisterData } from '../types/auth';
 
 
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (credentials: any) => void;
-  register: (data: any) => void;
+  login: (credentials: LoginCredentials) => void;
+  register: (data: RegisterData) => void;
   logout: () => void;
 }
 

@@ -7,6 +7,7 @@ export interface User {
   full_name: string;
   company: string;
   bio: string;
+  role: 'user' | 'admin';
   is_active: boolean;
   last_active_at: string;
   date_joined: string;
